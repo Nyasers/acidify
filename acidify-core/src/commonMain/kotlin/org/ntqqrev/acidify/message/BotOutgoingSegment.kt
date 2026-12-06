@@ -151,6 +151,26 @@ sealed class BotOutgoingSegment {
     }
 
     /**
+     * 群文件消息段
+     *
+     * 只引用已经上传到群里的文件，不重新上传：`fileId` 与 `md5` 都取自群文件上传的结果。
+     * 合并转发的节点里放这个段，转发出去就是可点开下载的文件条目。
+     *
+     * @property fileId 群文件 ID
+     * @property name 文件名
+     * @property size 文件大小（字节）
+     * @property md5 文件内容的 MD5（小写十六进制）
+     */
+    data class File(
+        val fileId: String,
+        val name: String,
+        val size: Long,
+        val md5: String,
+    ) : BotOutgoingSegment() {
+        override fun toString(): String = "[文件 $name]"
+    }
+
+    /**
      * 合并转发消息段
      *
      * 一条合并转发聊天记录的预览信息示例如下：

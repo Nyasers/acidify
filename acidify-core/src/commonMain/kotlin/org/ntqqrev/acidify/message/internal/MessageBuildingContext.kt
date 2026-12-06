@@ -18,6 +18,7 @@ import org.ntqqrev.acidify.internal.json.message.ForwardJsonPayload
 import org.ntqqrev.acidify.internal.json.message.lightAppJsonModule
 import org.ntqqrev.acidify.internal.proto.message.*
 import org.ntqqrev.acidify.internal.proto.message.elem.*
+import org.ntqqrev.acidify.internal.proto.message.extra.GroupFileExtra
 import org.ntqqrev.acidify.internal.proto.message.extra.QBigFaceExtra
 import org.ntqqrev.acidify.internal.proto.message.extra.QSmallFaceExtra
 import org.ntqqrev.acidify.internal.proto.message.extra.SourceMsgResvAttr
@@ -29,6 +30,9 @@ import org.ntqqrev.acidify.internal.util.pbEncode
 import org.ntqqrev.acidify.message.BotOutgoingSegment
 import org.ntqqrev.acidify.message.MessageScene
 import kotlin.random.Random
+
+/** 群文件的 bus_id：上传、发文件通知与消息元素里都是 102 */
+private const val GROUP_FILE_BUS_ID = 102
 
 internal class MessageBuildingContext(
     val bot: AbstractBot,
@@ -416,6 +420,36 @@ internal class MessageBuildingContext(
         )
     }
 
+    fun BotOutgoingSegment.File.build() = addAsync {
+        // 布局以群消息里抓到的真实结构为准：`Elem{5: TransElem{1: 24, 2: [1 字节标志][int16 大端长度][GroupFileExtra]}}`
+        val extra = GroupFileExtra(
+            field1 = 6,
+            fileName = name,
+            display = "${size}Byte",
+            inner = GroupFileExtra.Inner(
+                info = GroupFileExtra.Inner.Info(
+                    busId = GROUP_FILE_BUS_ID,
+                    fileId = fileId,
+                    fileSize = size,
+                    fileName = name,
+                    field7 = "{}",
+                    fileMd5 = md5,
+                    // 尾部那个 20 字节 uuid 客户端不用，每次随机即可
+                    field9 = GroupFileExtra.Inner.Info.Field9(field2 = Random.nextBytes(20)),
+                )
+            )
+        )
+        val body = extra.pbEncode()
+        require(body.size <= 0xFFFF) { "文件消息段过大：文件名或 file_id 超过 64KB" }
+        val head = byteArrayOf(0x01, (body.size shr 8).toByte(), body.size.toByte())
+        Elem(
+            transElemInfo = TransElem(
+                elemType = 24,
+                elemValue = head + body,
+            )
+        )
+    }
+
     fun BotOutgoingSegment.Forward.build() = addAsync {
         val outerThis = this@MessageBuildingContext
         val forwardCtx = Forward(outerThis, nodes)
@@ -505,6 +539,7 @@ internal class MessageBuildingContext(
                 is BotOutgoingSegment.Image -> it.build()
                 is BotOutgoingSegment.Record -> it.build()
                 is BotOutgoingSegment.Video -> it.build()
+                is BotOutgoingSegment.File -> it.build()
                 is BotOutgoingSegment.Forward -> it.build()
                 is BotOutgoingSegment.LightApp -> it.build()
             }

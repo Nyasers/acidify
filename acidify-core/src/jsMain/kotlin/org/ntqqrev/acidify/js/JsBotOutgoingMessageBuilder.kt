@@ -55,6 +55,10 @@ class JsBotOutgoingMessageBuilder internal constructor(
         underlying.video(raw, width, height, duration, thumb, thumbFormat)
     }
 
+    fun file(fileId: String, name: String, size: Long, md5: String) {
+        underlying.file(fileId, name, size, md5)
+    }
+
     fun forward(block: (JsBotForwardBlockBuilder) -> Unit) {
         underlying.forward {
             val jsBuilder = JsBotForwardBlockBuilder(this)

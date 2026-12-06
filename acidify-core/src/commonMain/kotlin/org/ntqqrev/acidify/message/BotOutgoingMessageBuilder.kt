@@ -159,6 +159,20 @@ class BotOutgoingMessageBuilder {
     )
 
     /**
+     * 添加群文件消息段
+     *
+     * 文件必须已经传进群文件：这里只带 file_id 与 md5，不会重新上传。
+     *
+     * @param fileId 群文件 ID
+     * @param name 文件名
+     * @param size 文件大小（字节）
+     * @param md5 文件内容的 MD5（小写十六进制）
+     */
+    fun file(fileId: String, name: String, size: Long, md5: String) {
+        segments.add(BotOutgoingSegment.File(fileId, name, size, md5))
+    }
+
+    /**
      * 添加合并转发消息段
      * @param block 构建合并转发消息
      */
