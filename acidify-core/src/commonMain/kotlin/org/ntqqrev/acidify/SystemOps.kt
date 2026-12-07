@@ -352,3 +352,31 @@ suspend fun AbstractBot.getCookies(domain: String) = mapOf(
  * 获取 CSRF Token。
  */
 suspend fun AbstractBot.getCsrfToken() = client.ticketContext.getCsrfToken()
+
+/**
+ * 设置在线状态
+ * @param status 状态码，原样透传给服务端
+ * @param extStatus 扩展状态码，`0` 表示不设置
+ * @param batteryStatus 电量状态，`0` 表示不设置
+ * @param customFaceId 自定义状态的图标 ID，与 [customWording] 均为空时不设置
+ * @param customWording 自定义状态的文案
+ * @param customFaceType 自定义状态图标的类型
+ */
+suspend fun AbstractBot.setOnlineStatus(
+    status: Int,
+    extStatus: Int = 0,
+    batteryStatus: Int = 0,
+    customFaceId: Int = 0,
+    customWording: String = "",
+    customFaceType: Int = 0
+) = client.callService(
+    SetOnlineStatus,
+    SetOnlineStatus.Req(
+        status = status,
+        extStatus = extStatus,
+        batteryStatus = batteryStatus,
+        customFaceId = customFaceId,
+        customWording = customWording,
+        customFaceType = customFaceType,
+    )
+)

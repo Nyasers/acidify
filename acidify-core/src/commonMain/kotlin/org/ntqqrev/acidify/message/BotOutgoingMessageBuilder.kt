@@ -182,6 +182,26 @@ class BotOutgoingMessageBuilder {
         segments.add(BotOutgoingSegment.Forward(forwardBuilder.nodes))
     }
 
+    /**
+     * 添加带外显信息的合并转发消息段
+     * @param title 转发消息的标题
+     * @param preview 转发消息的预览文本列表
+     * @param summary 转发消息的摘要文本
+     * @param prompt 转发消息的文本描述，类似 [BotOutgoingSegment.Image.summary] 的外显文本
+     * @param block 构建合并转发消息
+     */
+    fun forwardWithOptions(
+        title: String,
+        preview: List<String>,
+        summary: String,
+        prompt: String,
+        block: Forward.() -> Unit
+    ) {
+        val forwardBuilder = Forward()
+        forwardBuilder.block()
+        segments.add(BotOutgoingSegment.Forward(forwardBuilder.nodes, title, preview, summary, prompt))
+    }
+
     @AcidifyDsl
     class Forward {
         val nodes = mutableListOf<BotOutgoingSegment.Forward.Node>()

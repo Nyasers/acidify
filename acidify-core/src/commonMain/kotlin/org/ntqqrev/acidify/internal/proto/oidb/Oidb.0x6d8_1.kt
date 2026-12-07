@@ -70,3 +70,33 @@ internal class GroupFolderInfo(
     @ProtoNumber(7) val creatorName: String = "",
     @ProtoNumber(8) val totalFileCount: Int = 0,
 )
+
+/**
+ * 查询单个群文件详情：0x6d8_1 的 fileInfo 分支（字段 1），
+ * 与拉取文件列表的 listReq 分支（字段 2）同一条命令。
+ */
+@Serializable
+internal class GroupFileInfoQueryReq(
+    @ProtoNumber(1) val fileInfo: GroupFileInfoQueryBody? = null,
+)
+
+@Serializable
+internal class GroupFileInfoQueryBody(
+    @ProtoNumber(1) val groupUin: Long = 0L,
+    @ProtoNumber(2) val appId: Int = 0,
+    @ProtoNumber(3) val busId: Int = 0,
+    @ProtoNumber(4) val fileId: String = "",
+    @ProtoNumber(5) val field5: Int = 0,
+)
+
+@Serializable
+internal class GroupFileInfoQueryResp(
+    @ProtoNumber(1) val result: GroupFileInfoQueryResult = GroupFileInfoQueryResult(),
+)
+
+@Serializable
+internal class GroupFileInfoQueryResult(
+    @ProtoNumber(1) val retCode: Int = 0,
+    @ProtoNumber(2) val msg: String = "",
+    @ProtoNumber(4) val fileInfo: GroupFileInfo? = null,
+)

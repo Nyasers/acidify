@@ -98,6 +98,17 @@ val linuxCommandWhitelist = setOf(
     "OidbSvcTrpcTcp.0x9409_18",
     "OidbSvcTrpcTcp.0x101b_1",
     "trpc.login.ecdh.EcdhService.SsoNTLoginRefreshTicket",
+    "OidbSvcTrpcTcp.0xeb7_1",
+    "OidbSvcTrpcTcp.0x8a7_0",
+    "OidbSvcTrpcTcp.0xf16_1",
+    "OidbSvcTrpcTcp.0xf8e_1",
+    "OidbSvcTrpcTcp.0xf90_1",
+    "OidbSvcTrpcTcp.0xf90_2",
+    "OidbSvcTrpcTcp.0xf90_3",
+    "OidbSvcTrpcTcp.0x89e_0",
+    "OidbSvcTrpcTcp.0x88d_110",
+    "OidbSvcTrpcTcp.0x6d8_1",
+    "trpc.qq_new_tech.status_svc.StatusService.SetStatus",
 )
 
 /**

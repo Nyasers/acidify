@@ -66,6 +66,19 @@ class JsBotOutgoingMessageBuilder internal constructor(
         }
     }
 
+    fun forwardWithOptions(
+        title: String,
+        preview: Array<String>,
+        summary: String,
+        prompt: String,
+        block: (JsBotForwardBlockBuilder) -> Unit
+    ) {
+        underlying.forwardWithOptions(title, preview.toList(), summary, prompt) {
+            val jsBuilder = JsBotForwardBlockBuilder(this)
+            block(jsBuilder)
+        }
+    }
+
     fun lightApp(jsonPayload: String) {
         underlying.lightApp(jsonPayload)
     }

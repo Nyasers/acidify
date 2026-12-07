@@ -11,6 +11,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.ntqqrev.acidify.common.MediaSource
 import org.ntqqrev.acidify.common.MediaSource.Companion.toMediaSource
+import org.ntqqrev.acidify.exception.OidbException
 import org.ntqqrev.acidify.exception.WebApiException
 import org.ntqqrev.acidify.internal.json.*
 import org.ntqqrev.acidify.internal.service.group.*
@@ -20,8 +21,14 @@ import org.ntqqrev.acidify.message.BotEssenceMessageResult
 import org.ntqqrev.acidify.message.ImageFormat
 import org.ntqqrev.acidify.message.internal.toBotEssenceMessage
 import org.ntqqrev.acidify.struct.BotGroupAnnouncement
+import org.ntqqrev.acidify.struct.BotGroupExtra
 import org.ntqqrev.acidify.struct.BotGroupMessageReactionUser
 import org.ntqqrev.acidify.struct.BotGroupNotification
+import org.ntqqrev.acidify.struct.BotGroupTodo
+import org.ntqqrev.acidify.struct.BotStrangerGroupInfo
+import org.ntqqrev.acidify.struct.GroupAtAllRemain
+import org.ntqqrev.acidify.struct.GroupClockInResult
+import org.ntqqrev.acidify.struct.GroupMemberRole
 import org.ntqqrev.acidify.struct.internal.parseNotification
 
 /**
@@ -653,4 +660,138 @@ suspend fun AbstractBot.setGroupInvitation(
             reason = ""
         )
     )
+}
+
+/**
+ * 群打卡
+ * @param groupUin 群号
+ * @return 打卡结果
+ */
+suspend fun AbstractBot.sendGroupSign(groupUin: Long): GroupClockInResult = client.callService(
+    SendGroupSign,
+    SendGroupSign.Req(groupUin)
+)
+
+/**
+ * 查询群 @全体 剩余次数
+ * @param groupUin 群号
+ * @return @全体 剩余次数信息
+ */
+suspend fun AbstractBot.getGroupAtAllRemain(groupUin: Long): GroupAtAllRemain = client.callService(
+    FetchGroupAtAllRemain,
+    groupUin
+)
+
+/**
+ * 设置群备注（只有自己可见）
+ * @param groupUin 群号
+ * @param remark 新的群备注，空字符串表示清除备注
+ */
+suspend fun AbstractBot.setGroupRemark(
+    groupUin: Long,
+    remark: String
+) = client.callService(
+    SetGroupRemark,
+    SetGroupRemark.Req(groupUin, remark)
+)
+
+/**
+ * 获取群附加信息
+ * @param groupUin 群号
+ * @return 群附加信息
+ */
+suspend fun AbstractBot.getGroupExtra(groupUin: Long): BotGroupExtra {
+    val resp = client.callService(FetchGroupExtraInfo, groupUin)
+    return BotGroupExtra(
+        groupUin = groupUin,
+        latestMessageSeq = resp.latestMessageSeq,
+        msgMask = resp.msgMask,
+    )
+}
+
+/**
+ * 获取群待办
+ * @param groupUin 群号
+ * @return 群待办，未设置待办时返回 `null`
+ */
+suspend fun AbstractBot.getGroupTodo(groupUin: Long): BotGroupTodo? {
+    val resp = try {
+        client.callService(GetGroupTodo, groupUin)
+    } catch (e: OidbException) {
+        // 群里没设待办时服务端回 ret_code 10004（文案还是 success），当成空结果
+        if (e.oidbResult == 10004) return null
+        throw e
+    }
+    val todo = resp.todo ?: return null
+    return if (todo.groupUin == 0L) todo.copy(groupUin = groupUin) else todo
+}
+
+/**
+ * 把某条群消息设为群待办
+ * @param groupUin 群号
+ * @param sequence 消息序列号
+ */
+suspend fun AbstractBot.setGroupTodo(
+    groupUin: Long,
+    sequence: Long
+) = client.callService(
+    SetGroupTodo,
+    SetGroupTodo.Req(groupUin, sequence)
+)
+
+/**
+ * 把群待办标记为已完成
+ * @param groupUin 群号
+ */
+suspend fun AbstractBot.finishGroupTodo(groupUin: Long) = client.callService(
+    FinishGroupTodo,
+    groupUin
+)
+
+/**
+ * 移除群待办
+ * @param groupUin 群号
+ */
+suspend fun AbstractBot.removeGroupTodo(groupUin: Long) = client.callService(
+    RemoveGroupTodo,
+    groupUin
+)
+
+/**
+ * 转让群主
+ * @param groupUin 群号
+ * @param newOwnerUin 新群主 QQ 号
+ * @param oldOwnerUin 原群主 QQ 号，为 `0` 时自动从群成员中解析
+ */
+suspend fun AbstractBot.transferGroup(
+    groupUin: Long,
+    newOwnerUin: Long,
+    oldOwnerUin: Long = 0L
+) {
+    val resolvedOldOwnerUin = if (oldOwnerUin != 0L) {
+        oldOwnerUin
+    } else {
+        val group = getGroup(groupUin)
+            ?: throw IllegalStateException("群 $groupUin 不存在，无法确定原群主")
+        runCatching { group.owner.uin }.getOrElse {
+            group.getMembers()
+                .firstOrNull { it.role == GroupMemberRole.OWNER }
+                ?.uin
+                ?: throw IllegalStateException("群 $groupUin 的群主信息缺失，请显式传入 oldOwnerUin")
+        }
+    }
+    client.callService(
+        TransferGroup,
+        TransferGroup.Req(groupUin, resolvedOldOwnerUin, newOwnerUin)
+    )
+}
+
+/**
+ * 陌生人视角的群信息
+ * @param groupUin 群号
+ * @return 陌生人视角的群信息
+ */
+suspend fun AbstractBot.getStrangerGroupInfo(groupUin: Long): BotStrangerGroupInfo {
+    val info = client.callService(FetchStrangerGroupInfo, groupUin)
+    return if (info.groupUin == 0L) info.copy(groupUin = groupUin) else info
 }

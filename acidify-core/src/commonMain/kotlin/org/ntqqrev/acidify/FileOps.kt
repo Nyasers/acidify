@@ -2,6 +2,7 @@ package org.ntqqrev.acidify
 
 import org.ntqqrev.acidify.common.MediaSource
 import org.ntqqrev.acidify.common.MediaSource.Companion.toMediaSource
+import org.ntqqrev.acidify.exception.OidbException
 import org.ntqqrev.acidify.internal.service.file.*
 import org.ntqqrev.acidify.internal.util.MediaSourceMetadata
 import org.ntqqrev.acidify.struct.BotGroupFileEntry
@@ -233,6 +234,25 @@ suspend fun AbstractBot.getGroupFileList(
         files = allFiles,
         folders = allFolders
     )
+}
+
+/**
+ * 获取群文件详情
+ * @param groupUin 群号
+ * @param fileId 文件 ID
+ * @return 文件条目，查询失败或服务端未返回时返回 `null`
+ */
+suspend fun AbstractBot.getGroupFileInfo(
+    groupUin: Long,
+    fileId: String
+): BotGroupFileEntry? = try {
+    client.callService(
+        GetGroupFileInfo,
+        GetGroupFileInfo.Req(groupUin, fileId)
+    )
+} catch (e: OidbException) {
+    // 这个分支未在真机验证，外层 Oidb 错误也退化成 null，不抛给调用方
+    null
 }
 
 /**

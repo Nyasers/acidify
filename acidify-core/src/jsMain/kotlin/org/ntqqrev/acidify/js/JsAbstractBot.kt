@@ -445,6 +445,63 @@ abstract class JsAbstractBot internal constructor(
         bot.deleteGroupFolder(groupUin, folderId)
     }
 
+    fun getGroupFileInfo(groupUin: Long, fileId: String): Promise<BotGroupFileEntry?> = promise {
+        bot.getGroupFileInfo(groupUin, fileId)
+    }
+
+    /* ——— 群设置与互动：Milky 1.3 之外、旧实现与 OB11/12/EulerOneBot 有的能力 ——— */
+
+    fun sendGroupSign(groupUin: Long): Promise<GroupClockInResult> = promise {
+        bot.sendGroupSign(groupUin)
+    }
+
+    fun getGroupAtAllRemain(groupUin: Long): Promise<GroupAtAllRemain> = promise {
+        bot.getGroupAtAllRemain(groupUin)
+    }
+
+    fun setGroupRemark(groupUin: Long, remark: String) = promise {
+        bot.setGroupRemark(groupUin, remark)
+    }
+
+    fun getGroupExtra(groupUin: Long): Promise<BotGroupExtra> = promise {
+        bot.getGroupExtra(groupUin)
+    }
+
+    fun getGroupTodo(groupUin: Long): Promise<BotGroupTodo?> = promise {
+        bot.getGroupTodo(groupUin)
+    }
+
+    fun setGroupTodo(groupUin: Long, sequence: Long) = promise {
+        bot.setGroupTodo(groupUin, sequence)
+    }
+
+    fun finishGroupTodo(groupUin: Long) = promise {
+        bot.finishGroupTodo(groupUin)
+    }
+
+    fun removeGroupTodo(groupUin: Long) = promise {
+        bot.removeGroupTodo(groupUin)
+    }
+
+    fun transferGroup(groupUin: Long, newOwnerUin: Long, oldOwnerUin: Long = 0L) = promise {
+        bot.transferGroup(groupUin, newOwnerUin, oldOwnerUin)
+    }
+
+    fun getStrangerGroupInfo(groupUin: Long): Promise<BotStrangerGroupInfo> = promise {
+        bot.getStrangerGroupInfo(groupUin)
+    }
+
+    fun setOnlineStatus(
+        status: Int,
+        extStatus: Int = 0,
+        batteryStatus: Int = 0,
+        customFaceId: Int = 0,
+        customWording: String = "",
+        customFaceType: Int = 0
+    ) = promise {
+        bot.setOnlineStatus(status, extStatus, batteryStatus, customFaceId, customWording, customFaceType)
+    }
+
     fun onAndroidSessionStoreUpdated(callback: (AndroidSessionStoreUpdatedEvent) -> Unit) = subscribeTracking(callback)
     fun offAndroidSessionStoreUpdated(callback: (AndroidSessionStoreUpdatedEvent) -> Unit) = tryUnsubscribe(callback)
 
